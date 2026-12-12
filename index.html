@@ -114,7 +114,7 @@ input,select,textarea{font:inherit;color:inherit}
 .brand h1{font-size:1.75rem;font-weight:700;letter-spacing:-.04em;display:flex;align-items:center;gap:.5rem;line-height:1}
 .brand small{display:block;color:var(--muted);font-size:.82rem;margin-top:.35rem}
 .logo-bars{display:inline-flex;align-items:flex-end;gap:2px;height:.9rem}.logo-bars i{width:3px;background:var(--accent);border-radius:1px}
-.blessing{position:absolute;left:50%;transform:translateX(-50%);font-family:'Noto Sans Tamil',var(--sans);font-size:calc(.82rem*var(--bfs,1));font-weight:500;color:var(--accent);opacity:.95;white-space:nowrap;pointer-events:none}
+.blessing{position:absolute;left:50%;transform:translateX(-50%);font-family:'Noto Sans Tamil',var(--sans);font-size:calc(1.4rem*var(--bfs,1));font-weight:700;color:var(--accent);opacity:.95;white-space:nowrap;pointer-events:none}
 .nav{display:flex;flex-direction:column;padding:.4rem 0;flex:1}
 .nav button{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.6rem;background:none;border:0;color:var(--text2);text-align:left;position:relative}
 .nav button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 5%,transparent)}
@@ -504,7 +504,7 @@ html[data-mode=dark] #bgArt{opacity:.24}
   .content{padding:1.1rem .9rem 6rem}.page-head h2{font-size:1.7rem}
   .kpis,.kpis.six{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:1.4rem}
   .grid2,.grid3,.grid4,.j-txt{grid-template-columns:1fr}
-  .clock .txt{display:none}.blessing{font-size:.72rem;max-width:42vw;overflow:hidden;text-overflow:ellipsis}.cal-c{min-height:4.2rem;padding:.35rem}.cal-p{font-size:.85rem}.cal-n{display:none}
+  .clock .txt{display:none}.blessing{font-size:calc(1.2rem*var(--bfs,1));max-width:42vw;overflow:hidden;text-overflow:ellipsis}.cal-c{min-height:4.2rem;padding:.35rem}.cal-p{font-size:.85rem}.cal-n{display:none}
   .cal{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.cal .cal-w{display:none}.cal-h:last-child:not(:nth-child(-n+7)){display:none}
   .bd-row{grid-template-columns:1fr 2.4rem 3rem 5.5rem}.bd-row .bd-bar{display:none}
 }
@@ -531,12 +531,19 @@ html.v-divine .content{padding:0}html.v-divine .wrap{max-width:none}
 .dv-stage{display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
 .dv-frame{flex:1;min-height:0;position:relative}
 .dv-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.dv-pick{position:absolute;top:.7rem;right:.7rem;display:flex;gap:.4rem}
+.dv-pick button{width:2.4rem;height:2.4rem;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-weight:700;cursor:pointer}
+.dv-pick button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .dv-btns{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(.55rem,2.5vw,1.4rem);padding:.5rem .9rem;border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);white-space:nowrap}
 .dv-b{width:2.9rem;height:2.9rem;border-radius:50%;border:0;background:var(--panel);color:var(--accent);display:grid;place-items:center;box-shadow:2px 2px 0 1px rgba(0,0,0,.35);cursor:pointer}
 .dv-b.big{width:3.7rem;height:3.7rem;box-shadow:0 0 18px 4px rgba(0,0,0,.3)}
 .dv-b i{width:68%;height:68%;border:2.5px solid currentColor;border-radius:50%;display:grid;place-items:center}
 .dv-b svg{width:62%;height:62%}.dv-b:active{transform:scale(.95)}
 .dv-b.vol{font-size:1.5rem;font-weight:700;line-height:1}
+.dv-frame.two .dv-btns{background:#2a1c0e;backdrop-filter:none}
+.dv-frame.two{background:#2a1c0e}
+.dv-frame.two img{object-position:50% 75%}
+
 /* Divine sits at the bottom, in the theme's accent colour */
 .nav button[data-v="divine"]{margin:.5rem .9rem;padding:.75rem .85rem;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:700}
 .nav button[data-v="divine"]:hover{background:var(--accent);color:var(--on-accent);filter:brightness(1.07)}
@@ -572,17 +579,9 @@ html.v-divine .content{padding:0}html.v-divine .wrap{max-width:none}
 .strat-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem}
 .strat-head h2{font-size:1.25rem;font-weight:700}
 .strat-actions{display:flex;gap:.5rem}
-.strat-book{margin:0 auto}
-.strat-cover{padding:.7rem 1rem .7rem 1.3rem;border-radius:6px 14px 14px 6px;background:linear-gradient(90deg,#3b2414 0,#6b4428 .7rem,#54331d 1.2rem,#6b4428 100%);box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12)}
-.strat-leaves{position:relative;perspective:2600px;box-shadow:2px 2px 0 #f4efe2,3px 3px 0 #b9b09a,5px 5px 0 #f4efe2,6px 6px 0 #b9b09a}
-.strat-page{position:absolute;inset:0;width:100%;height:100%;padding:0 0 0 .9rem;border:0;background:#fff;cursor:zoom-in;transform-origin:left center;backface-visibility:hidden;transition:transform .8s ease,visibility 0s}
-.strat-page::before{content:"";position:absolute;inset:0 auto 0 0;width:2.2rem;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0));pointer-events:none}
-.strat-page img{display:block;width:100%;height:100%;object-fit:contain}
-.strat-page.turned{transform:rotateY(-180deg);visibility:hidden;transition:transform .8s ease,visibility 0s .8s}
-.strat-nav{display:flex;justify-content:center;align-items:center;gap:1rem;margin-top:1rem}
-.strat-nav .btn:disabled{opacity:.35;cursor:default}
-.strat-nav span{min-width:7rem;text-align:center;font-weight:600}
-@media (prefers-reduced-motion:reduce){.strat-page,.strat-page.turned{transition:none}}
+.strat-pages{display:flex;flex-direction:column;gap:.8rem}
+.strat-page{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}
+.strat-page img{display:block;width:100%;height:auto}
 .strat-frame{display:block;width:100%;height:85vh;border:0;background:#fff}
 #stratView{position:fixed;inset:0;z-index:100;background:#fff;display:flex;overflow:auto}
 #stratView img{margin:auto;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
@@ -591,6 +590,15 @@ html.v-divine .content{padding:0}html.v-divine .wrap{max-width:none}
 #stratView .x{top:.7rem;right:.7rem}
 #stratView .prev{bottom:.7rem;left:.7rem}
 #stratView .next{bottom:.7rem;right:.7rem}
+/* ---------- entry checklist ---------- */
+.ck-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.ck-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.45rem}
+.ck{display:flex;gap:.6rem;align-items:center;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;cursor:pointer;line-height:1.35;font-size:.92rem}
+.ck input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--green)}
+.ck.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.ck.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.cal-k{font:600 .75rem var(--mono)}
+@media (max-width:700px){.cal:not(.mini) .cal-wh{display:none}}
 </style>
 </head>
 <body>
@@ -882,7 +890,7 @@ function renderChrome(){
   
   `<button type="button" data-act="nav" data-v="divine" class="${state.settings.view==='divine'?'on':''}">${icon('divine')}<span>Divine</span></button>`;
   const bsz=Math.min(200,Math.max(80,num(state.settings.blessingSize)||100));document.documentElement.style.setProperty('--bfs',String(bsz/100));$('#blessing').classList.toggle('hidden',!state.settings.showBlessing);
-  {const bl=$('#blessing');bl.dataset.home=bl.dataset.home||bl.textContent;bl.textContent=state.settings.view==='divine'?'யாமிருக்க பயமேன்':bl.dataset.home;}
+  {const bl=$('#blessing');bl.dataset.home=bl.dataset.home||bl.textContent;bl.textContent=state.settings.view==='divine'?(LS.get('dv_pic')==='2'?'யாமிருக்க பயமேன்!':'சரவண பவ!'):bl.dataset.home;}
   const a=curAcc(),all=state.settings.scope==='ALL';
   const nm=all?'All accounts':(a?a.name:'No account');
   $('#switchName').textContent=nm;$('#switchIcon').innerHTML=icon('chev',14);$('#sfName').textContent=nm;
@@ -957,10 +965,10 @@ function drawChart(el,ser){
 /* ---------- calendar ---------- */
 function payoutByDate(){const ids=new Set(scopeAccIds()),o={};state.payouts.forEach(p=>{if(p.type==='Payout'&&num(p.amount)>0&&ids.has(p.accountId))o[p.date]=(o[p.date]||0)+num(p.amount);});return o;}
 function calHTML(mini){
-  const y=S.month.getFullYear(),m=S.month.getMonth(),by={};scopeTrades().forEach(t=>{const o=by[t.date]||(by[t.date]={p:0,n:0});o.p+=t.pnl;o.n++;});
+  const y=S.month.getFullYear(),m=S.month.getMonth(),by={};scopeTrades().forEach(t=>{const o=by[t.date]||(by[t.date]={p:0,n:0,k:null});o.p+=t.pnl;o.n++;const c=t.check;if(c&&c.total&&(!o.k||c.met/c.total<o.k.met/o.k.total))o.k=c;});
   const pay=payoutByDate(),wk=state.settings.showWeekends,cols=wk?7:5,today=nyToday();
   const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].slice(0,cols);
-  let h=`<div class="cal ${mini?'mini':''}" style="--n:${cols}">`+names.map(n=>`<div class="cal-h">${mini?n[0]:n}</div>`).join('')+(mini?'':'<div class="cal-h">Week</div>');
+  let h=`<div class="cal ${mini?'mini':''}" style="--n:${cols}">`+names.map(n=>`<div class="cal-h">${mini?n[0]:n}</div>`).join('')+(mini?'':'<div class="cal-h cal-wh">Week</div>');
   const off=(new Date(y,m,1,12).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();let wkNo=0;
   for(let start=1-off;start<=dim;start+=7){
     let wp=0,wn=0,cells='',any=false;
@@ -970,7 +978,7 @@ function calHTML(mini){
       const iso=y+'-'+pad(m+1)+'-'+pad(d),o=by[iso]||{p:0,n:0};wp+=o.p;wn+=o.n;
       if(dow>=cols)continue;any=true;
       const c=[o.n?(o.p>0?'win':o.p<0?'loss':''):'',pay[iso]?'pay':'',iso===today?'today':''].join(' ');
-      cells+=`<div class="cal-c ${c}" data-act="day" data-date="${iso}"><div class="cal-d"><span>${d}</span>${pay[iso]?'<em>PAYOUT</em>':''}</div><div><div class="cal-p ${cls(o.p)}">${o.n?moneyA(o.p):(pay[iso]?'<span class="pos">'+moneyA(pay[iso])+'</span>':'')}</div>${mini?'':`<div class="cal-n">${o.n?o.n+(o.n===1?' trade':' trades'):'No trades'}</div>`}</div></div>`;
+      cells+=`<div class="cal-c ${c}" data-act="day" data-date="${iso}"><div class="cal-d"><span>${d}</span>${pay[iso]?'<em>PAYOUT</em>':''}</div><div><div class="cal-p ${cls(o.p)}">${o.n?moneyA(o.p):(pay[iso]?'<span class="pos">'+moneyA(pay[iso])+'</span>':'')}</div>${mini?'':`<div class="cal-n">${o.n?o.n+(o.n===1?' trade':' trades'):'No trades'}</div>${o.k?`<div class="cal-k ${o.k.met===o.k.total?'pos':'neg'}" title="Checklist">✓ ${o.k.met}/${o.k.total}</div>`:''}`}</div></div>`;
     }
     if(!any)continue;wkNo++;h+=cells+(mini?'':`<div class="cal-w"><span>Week ${wkNo}</span><b class="${cls(wp)}">${wn?moneyA(wp):'—'}</b><small>${wn} trades</small></div>`);
   }
@@ -978,35 +986,54 @@ function calHTML(mini){
 }
 const monthTrades=()=>scopeTrades().filter(t=>t.date.slice(0,7)===S.month.getFullYear()+'-'+pad(S.month.getMonth()+1));
 
-/* ---------- pre-trade checklist ---------- */
-const PC_KEY='suresh_precheck';
-function pcGet(){const today=nyToday();try{const d=JSON.parse(LS.get(PC_KEY)||'null');if(d&&d.date===today)return d;}catch(e){}return{date:today,bias:'',range:false,zone:'',brk:false};}
+/* ---------- entry checklist ---------- */
+const PC_KEY='suresh_precheck',MAX_SL=250;
+function ckItems(side){
+  const sell=side==='Short';
+  return[['range','Swing low and high marked before NY open'],
+    ['swing',`Valid swing ${sell?'high':'low'} (EP candle)`],
+    ['zone',sell?'EP above 50% (premium)':'EP below 50% (discount)'],
+    ['bos',sell?'Body closed below swing low under 50% (under 75% if premium split)':'Body closed above swing high over 50% (over 25% if discount split)'],
+    ['liq',`Liquidity engineered ${sell?'below':'above'} EP`],
+    ...(sell?[['pd','EP inside short-term premium PD array']]:[]),
+    ['entry','Entry at candle close, or candle middle if wicks are 50%+ of body'],
+    ['risk',`Stop loss risk $${MAX_SL} or less`],
+    ['target','Target 2R to 3R']];
+}
+/* risk above 0 decides the stop loss tick by itself */
+const ckOn=(k,ticks,risk)=>k==='risk'&&risk>0?risk<=MAX_SL:!!ticks[k];
+const ckMet=(side,ticks,risk)=>ckItems(side).filter(([k])=>ckOn(k,ticks,risk)).length;
+function ckRows(side,ticks,risk,attr){
+  return'<div class="ck-list">'+ckItems(side).map(([k,label])=>{
+    const on=ckOn(k,ticks,risk),auto=k==='risk'&&risk>0,bad=auto&&!on;
+    return`<label class="ck${on?' on':''}${bad?' bad':''}"><input type="checkbox" ${attr}="${k}" ${on?'checked':''} ${auto?'disabled':''}><span>${label}${bad?` · <b class="neg">$${Math.round(risk)} is too big</b>`:''}</span></label>`;
+  }).join('')+'</div>';
+}
+function ckSnap(side,ticks,risk){
+  const list=ckItems(side);
+  if(!list.some(([k])=>ticks[k]))return null;
+  const items={};list.forEach(([k])=>items[k]=ckOn(k,ticks,risk));
+  return{side,items,met:ckMet(side,ticks,risk),total:list.length};
+}
+const pcText=c=>c?c.met+' of '+c.total+(c.against?' (against '+c.bias+' bias)':''):'Not filled';
+
+function pcGet(){const today=nyToday();try{const d=JSON.parse(LS.get(PC_KEY)||'null');if(d&&d.date===today&&d.t)return d;}catch(e){}return{date:today,bias:'',t:{}};}
 const pcSet=d=>LS.set(PC_KEY,JSON.stringify(d));
-const pcMet=d=>(d.range?1:0)+(d.zone?1:0)+(d.brk?1:0);
 function pcBody(){
-  const d=pcGet(),btn=(k,v,label)=>`<button type="button" class="btn sm ${d[k]===v?'primary':''}" aria-pressed="${d[k]===v}" data-pc="${k}" data-v="${v}">${label}</button>`;
-  const head=`<div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.9rem"><h3>Before You Trade</h3>${d.bias?`<b class="${pcMet(d)===3?'pos':'neg'}">Checkpoints met: ${pcMet(d)} of 3</b>`:''}</div>
-    <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap"><span style="min-width:8rem">NY open bias</span>${btn('bias','Long','Long (buy)')}${btn('bias','Short','Short (sell)')}</div>`;
-  if(!d.bias)return head+'<div class="muted" style="margin-top:.7rem">Pick your bias to see the checklist.</div>';
-  const tick=(k,t)=>`<label style="display:flex;gap:.7rem;align-items:center;margin-top:.8rem;cursor:pointer"><input type="checkbox" data-pc="${k}" ${d[k]?'checked':''}> <span>${t}</span></label>`;
-  const brk=d.bias==='Long'?'Candle body closed <b>above</b> the swing point that is above 50% of the range':'Candle body closed <b>below</b> the swing point that is below 50% of the range';
-  return head+tick('range','Range drawn: recent swing high to low, before NY session')+
-    `<div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.8rem"><span style="min-width:8rem">Price before NY</span>${btn('zone','Premium','Premium')}${btn('zone','Discount','Discount')}</div>`+
-    tick('brk',brk)+
-    (pcMet(d)<3?'<div class="neg" style="margin-top:.9rem">Wait. Not all checkpoints are met.</div>':'<div class="pos" style="margin-top:.9rem">All checkpoints met.</div>')+
-    '<div style="margin-top:.8rem"><button type="button" class="btn sm" data-pc="reset">Clear</button></div>';
+  const d=pcGet(),btn=(v,label)=>`<button type="button" class="btn sm ${d.bias===v?'primary':''}" aria-pressed="${d.bias===v}" data-pc="bias" data-v="${v}">${label}</button>`;
+  let score='';
+  if(d.bias){const m=ckMet(d.bias,d.t),n=ckItems(d.bias).length;score=`<b class="${m===n?'pos':'neg'}">${m} of ${n}${m===n?' · Take it':' · Wait'}</b>`;}
+  return`<div class="ck-top"><h3>Before You Trade</h3>${score}</div>
+    <div class="ck-top" style="justify-content:flex-start">${btn('Long','Buy')}${btn('Short','Sell')}${d.bias?'<button type="button" class="btn sm" data-pc="reset">Clear</button>':''}</div>`+
+    (d.bias?ckRows(d.bias,d.t,0,'data-pct'):'<div class="muted">Pick Buy or Sell.</div>');
 }
 const pcCard=()=>`<div class="card pad" id="pcCard" style="margin-bottom:1.5rem">${pcBody()}</div>`;
-/* the score that gets saved with a new trade */
-function pcSnapshot(date,side){const d=pcGet();if(!d.bias||date!==d.date)return null;return{bias:d.bias,met:pcMet(d),total:3,zone:d.zone,against:side!==d.bias};}
-const pcText=c=>c?c.met+' of '+c.total+(c.against?' (against '+c.bias+' bias)':''):'Not filled';
 const pcRedraw=()=>{const el=$('#pcCard');if(el)el.innerHTML=pcBody();};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-pc]');if(!b)return;let d=pcGet();const k=b.dataset.pc;
-  if(k==='reset')d={date:d.date,bias:'',range:false,zone:'',brk:false};
-  else if(k==='bias'){if(d.bias!==b.dataset.v)d.brk=false;d.bias=b.dataset.v;}
-  else d[k]=b.dataset.v;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-pc]');if(!b)return;let d=pcGet();
+  if(b.dataset.pc==='reset')d={date:d.date,bias:'',t:{}};
+  else if(d.bias!==b.dataset.v){d.bias=b.dataset.v;d.t={range:d.t.range};}
   pcSet(d);pcRedraw();});
-document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('input[data-pc]'))return;const d=pcGet();d[t.dataset.pc]=t.checked;pcSet(d);pcRedraw();});
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('input[data-pct]'))return;const d=pcGet();d.t[t.dataset.pct]=t.checked;pcSet(d);pcRedraw();});
 
 /* ---------- DESK ---------- */
 VIEWS.desk=function(){
@@ -1406,7 +1433,7 @@ function resizeRedraw(){if(state.settings.view==='desk'){const ser=series(scopeT
 function dayBody(date){
   const list=scopeTrades().filter(t=>t.date===date).sort(cmpT),net=list.reduce((s,t)=>s+t.pnl,0),all=state.settings.scope==='ALL';
   return`<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><div><span class="num ${cls(net)}" style="font-size:1.6rem;font-weight:600">${list.length?money(net):'$0.00'}</span><span class="muted"> · ${list.length} trade${list.length===1?'':'s'}</span></div><div style="display:flex;gap:.6rem"><button type="button" class="btn" data-act="share-day" data-date="${date}">Share report</button><button type="button" class="btn primary" data-act="log" data-date="${date}">${icon('plus',15)} Log trade</button></div></div>`+
-  (list.length?`<div class="list" style="margin-top:.4rem">`+list.map(t=>{const ac=getAcc(t.accountId),sh=shotsOf(t);return`<div class="row" style="grid-template-columns:4rem 1fr auto auto;cursor:default"><div class="d">${esc(t.time||'—')}</div><div class="m"><b>${esc(t.symbol)} ${esc(t.side)}${t.qty>1?' ×'+t.qty:''}</b><span>${esc(t.setup)} · ${esc(t.session)}${all&&ac?' · '+esc(ac.name):''}${sh.length?' · '+sh.length+' chart'+(sh.length>1?'s':''):''}</span></div><div class="p ${cls(t.pnl)}">${money(t.pnl)}</div><div class="act" style="display:flex;gap:.35rem"><button type="button" class="btn sm" data-act="view" data-id="${esc(t.id)}">View</button><button type="button" class="btn sm" data-act="edit" data-id="${esc(t.id)}">Edit</button><button type="button" class="btn sm danger" data-act="del" data-id="${esc(t.id)}">Del</button></div></div>`;}).join('')+'</div>':'<div class="empty" style="padding:1.2rem">No trades on this day.</div>')+
+  (list.length?`<div class="list" style="margin-top:.4rem">`+list.map(t=>{const ac=getAcc(t.accountId),sh=shotsOf(t);return`<div class="row" style="grid-template-columns:4rem 1fr auto auto;cursor:default"><div class="d">${esc(t.time||'—')}</div><div class="m"><b>${esc(t.symbol)} ${esc(t.side)}${t.qty>1?' ×'+t.qty:''}</b><span>${esc(t.setup)} · ${esc(t.session)}${all&&ac?' · '+esc(ac.name):''}${sh.length?' · '+sh.length+' chart'+(sh.length>1?'s':''):''}</span>${t.check?`<span class="${t.check.met===t.check.total?'pos':'neg'}">Checklist ${t.check.met} of ${t.check.total}</span>`:''}</div><div class="p ${cls(t.pnl)}">${money(t.pnl)}</div><div class="act" style="display:flex;gap:.35rem"><button type="button" class="btn sm" data-act="view" data-id="${esc(t.id)}">View</button><button type="button" class="btn sm" data-act="edit" data-id="${esc(t.id)}">Edit</button><button type="button" class="btn sm danger" data-act="del" data-id="${esc(t.id)}">Del</button></div></div>`;}).join('')+'</div>':'<div class="empty" style="padding:1.2rem">No trades on this day.</div>')+
   `<div style="margin-top:.6rem">${dailyJournalCardHTML(date)}</div>`;
 }
 function openDay(date){
@@ -1421,6 +1448,7 @@ async function openView(id){
   const nb=(l,v,e)=>`<div><div class="lbl">${l}</div><div class="note ${v?'':'empty-n'}">${v?esc(v):e}</div></div>`;
   const d=dialog(`${esc(niceDate(t.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))} <span class="num ${cls(t.pnl)}" style="margin-left:.8rem">${money(t.pnl)}</span>`,
    `<div class="stat-grid">${stats.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${nb('The why (before / at entry)',t.why,'No entry reason written.')}${nb('The takeaway (after exit)',t.takeaway,'No takeaway written yet.')}${t.notes?nb('Notes',t.notes,''):''}
+   ${t.check&&t.check.items?`<div><div class="lbl">Checklist · ${t.check.met} of ${t.check.total}</div><div class="ck-list">${ckItems(t.check.side).map(([k,l])=>{const on=t.check.items[k];return`<div class="ck ${on?'on':'bad'}" style="cursor:default"><b class="${on?'pos':'neg'}">${on?'✓':'✗'}</b><span>${l}</span></div>`;}).join('')}</div></div>`:''}
    ${sh.length?`<div><div class="lbl">Chart screenshot${sh.length>1?'s ('+sh.length+')':''}</div><div class="shots" style="grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))">${sh.map((x,i)=>`<div class="shot"><img data-shot="${esc(t.id)}|${i}" data-act="zoom" alt="Chart ${i+1}" style="height:9rem" hidden></div>`).join('')}</div></div>`:''}`,
    {size:'lg',foot:`<button type="button" class="btn" data-act="share-trade" data-id="${esc(t.id)}">Share report</button><button type="button" class="btn danger" data-act="del" data-id="${esc(t.id)}">Delete</button><button type="button" class="btn primary" data-act="edit" data-id="${esc(t.id)}">Edit trade</button>`});
   hydrateShots(d.el);
@@ -1569,6 +1597,7 @@ function openTrade(opts={}){
     <div class="muted" id="lvNote" style="font-size:.88rem"></div>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:.88rem">Result:</span><button type="button" class="btn sm" id="hitTP" aria-pressed="false">TP hit (profit)</button><button type="button" class="btn sm" id="hitSL" aria-pressed="false">SL hit (loss)</button><label class="muted" style="font-size:.88rem">Fee per contract, round trip ($) <input type="number" class="inp" id="f_fee" min="0" step="any" style="width:6rem"></label><span class="muted" id="hitNote" style="font-size:.88rem"></span></div>
     <div id="copyWrap"></div>
+    <div id="ckBox"></div>
     <div class="field"><label>The why <span class="muted" style="font-weight:400">· before / at entry</span></label><textarea id="f_why" rows="2" placeholder="I'm buying/selling because ___. The idea is wrong if ___.">${esc(t.why)}</textarea></div>
     <div class="field"><label>The takeaway <span class="muted" style="font-weight:400">· after exit</span></label><textarea id="f_take" rows="2" placeholder="One lesson on how I managed this trade: ___.">${esc(t.takeaway)}</textarea></div>
     <div class="field"><div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap"><label>Chart screenshots</label><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn sm ocr" id="ocrBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg> Read Entry</button></div></div><div class="shots" id="shotGrid"></div><div class="drop hasbtn" id="drop" tabindex="0">📋 Press <b>Ctrl+V</b> to paste a screenshot · paste again to add more<br><small>or drag &amp; drop images here</small><button type="button" class="btn sm" id="pickBtn" title="Choose image files from this computer" style="position:absolute;top:.5rem;right:.5rem">📁 Open file</button></div><input type="file" id="f_file" accept="image/*" multiple hidden></div></form>`;
@@ -1676,6 +1705,19 @@ function openTrade(opts={}){
   $('#f_pnl',d.el).addEventListener('input',e=>{pnlManual=e.target.value!=='';$$('[data-cp]',d.el).forEach(inp=>{if(touched[inp.dataset.cp]===undefined)inp.value=e.target.value;});});
   drawCopy();
   setTimeout(()=>$('#f_pnl',d.el).focus(),30);
+  // entry checklist
+  const desk=pcGet();
+  const fromDesk=side=>desk.date===$('#f_date',d.el).value&&desk.bias===side?{...desk.t}:null;
+  let ticks=editing?{...((editing.check&&editing.check.items)||{})}:(fromDesk($('#f_side',d.el).value)||{}),ckTouched=false,ckSide=$('#f_side',d.el).value;
+  const drawCk=()=>{
+    const side=$('#f_side',d.el).value,risk=num($('#f_risk',d.el).value);
+    if(side!==ckSide){ckSide=side;ticks=fromDesk(side)||{range:ticks.range};ckTouched=true;}
+    const m=ckMet(side,ticks,risk),n=ckItems(side).length;
+    $('#ckBox',d.el).innerHTML=`<div class="ck-top"><label><b>${side==='Short'?'Sell':'Buy'} checklist</b></label><b class="${m===n?'pos':'neg'}">${m} of ${n}</b></div>`+ckRows(side,ticks,risk,'data-ck');
+  };
+  $('#tf',d.el).addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ck;if(k){ticks[k]=e.target.checked;ckTouched=true;}drawCk();});
+  $('#tf',d.el).addEventListener('input',e=>{if(!e.target.dataset.ck&&e.target.tagName!=='TEXTAREA')drawCk();});
+  drawCk();
   // save
   $('#saveBtn',d.el).onclick=async()=>{
     const form=$('#tf',d.el);if(!form.reportValidity())return;
@@ -1691,13 +1733,15 @@ function openTrade(opts={}){
     }
     const base={accountId:v('f_acc'),date:dt,symbol:v('f_sym').trim().toUpperCase()||'MNQ',side:v('f_side'),qty:Math.max(1,parseInt(v('f_qty'),10)||1),pnl:num(v('f_pnl')),setup:v('f_setup').trim()||'EP',session:v('f_sess'),time:tm,
       why:v('f_why').trim(),takeaway:v('f_take').trim(),risk:num(v('f_risk')),rr:num(v('f_rr')),entry:num(v('f_entry')),sl:num(v('f_sl')),tp:num(v('f_tp'))};
+    const chk=ckSnap(base.side,ticks,base.risk);
+    const old=editing&&editing.check;
+    if(!old||old.items||ckTouched)base.check=chk;
     if(editing){
       const i=state.trades.findIndex(x=>x.id===editing.id);
       const oldIds=shotsOf(editing).map(x=>x.id).filter(Boolean);
       state.trades[i]={...state.trades[i],...base,screenshots:shots,screenshotId:'',screenshotName:''};
       oldIds.filter(id=>!shots.some(s=>s.id===id)&&!state.trades.some(x=>shotsOf(x).some(y=>y.id===id))).forEach(id=>ImgStore.del(id));
     } else {
-      const chk=pcSnapshot(base.date,base.side);if(chk)base.check=chk;
       const bid=Date.now();
       state.trades.push({...base,id:`tr_${bid}_0`,notes:'',screenshots:shots.map(x=>({...x}))});
       let n=1;$$('[data-cc]:checked',d.el).forEach(c=>{const inp=$(`[data-cp="${c.dataset.cc}"]`,d.el);state.trades.push({...base,id:`tr_${bid}_${n++}`,accountId:c.dataset.cc,pnl:inp&&inp.value!==''?num(inp.value):base.pnl,notes:'',screenshots:shots.map(x=>({...x}))});});
@@ -2553,11 +2597,21 @@ DV.audio.addEventListener('ended',()=>dvSkip(1));
 if('mediaSession' in navigator)try{const m=navigator.mediaSession;m.setActionHandler('nexttrack',()=>dvSkip(1));m.setActionHandler('previoustrack',()=>dvSkip(-1));}catch(e){}
 
 /* ---------- views ---------- */
+/* two pictures, switched instantly; the choice is remembered */
+const dvPic=()=>LS.get('dv_pic')==='2'?2:1;
+function dvShow(n){
+  const f=$('#dvStage .dv-frame');if(!f)return;
+  LS.set('dv_pic',String(n));f.classList.toggle('two',n===2);
+  f.querySelector('img').src=n===2?'divine2.png':'divine.png';
+  f.querySelectorAll('[data-act="dv-pic"]').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+  renderChrome();
+}
 VIEWS.divine=()=>{
   S.post.push(()=>{dvFit();dvUI();});
   const tri=d=>`<i><svg viewBox="0 0 24 24"><path d="${d}" fill="currentColor"/></svg></i>`;
   return `<div class="dv-stage" id="dvStage">
-   <div class="dv-frame"><img src="divine.png" onerror="this.onerror=null;this.src=window.DIVINE_ART" alt="Baby Lord Murugan">
+   <div class="dv-frame${dvPic()===2?' two':''}"><img src="${dvPic()===2?'divine2.png':'divine.png'}" onerror="this.onerror=null;this.src=window.DIVINE_ART" alt="Lord Murugan">
+    <div class="dv-pick">${[1,2].map(n=>`<button type="button" class="${dvPic()===n?'on':''}" data-act="dv-pic" data-n="${n}" aria-label="Picture ${n}">${n}</button>`).join('')}</div>
     <div class="dv-btns">
       <button type="button" class="dv-b vol" data-act="dv-vdown" aria-label="Volume down">−</button>
       <button type="button" class="dv-b" data-act="dv-prev" aria-label="Previous song">${tri('M15.5 6v12L6.5 12z')}</button>
@@ -2569,14 +2623,14 @@ function dvSettings(row){
   return `<div class="set-sec"><h3>Divine</h3><div class="card pad">
    ${row('Songs folder',DV.dirName?`Folder: ${esc(DV.dirName)}${DV.order.length?' · '+DV.order.length+' songs':''}`:'Songs play in shuffle order.',`<button type="button" class="btn" data-act="dv-folder">Choose folder</button>`)}</div></div>`;
 }
-Object.assign(A,{'dv-folder':dvPickFolder,'dv-play':dvToggle,'dv-prev':()=>dvSkip(-1,true),'dv-next':()=>dvSkip(1,true),'dv-vdown':()=>dvVolume(-1),'dv-vup':()=>dvVolume(1)});
+Object.assign(A,{'dv-pic':t=>dvShow(+t.dataset.n),'dv-folder':dvPickFolder,'dv-play':dvToggle,'dv-prev':()=>dvSkip(-1,true),'dv-next':()=>dvSkip(1,true),'dv-vdown':()=>dvVolume(-1),'dv-vup':()=>dvVolume(1)});
 dvTx('kv','readonly',s=>s.get('dir')).then(async d=>{if(!d||!window.showDirectoryPicker)return;DV.dir=d;DV.dirName=d.name;await dvRescan(false);dvUI();if(state.settings.view==='settings')render();}).catch(()=>{});
 
 /* =====================================================================
    Strategy tab: loads strategy.pdf directly from GitHub repo
    ===================================================================== */
 const STRAT_FILE='strategy.pdf';
-const STRAT={status:'idle',url:'',pages:[],i:0,ratio:1.9};
+const STRAT={status:'idle',url:'',pages:[]};
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const stratRefresh=()=>{if(state.settings.view==='strategy')render();};
 
@@ -2608,7 +2662,7 @@ function stratTrim(cv){
 async function stratPages(buf){
   await stratLib();
   const doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
-  const pages=[];let ratio=0;
+  const pages=[];
   for(let n=1;n<=doc.numPages;n++){
     const page=await doc.getPage(n);
     const vp=page.getViewport({scale:2880/page.getViewport({scale:1}).width});
@@ -2616,12 +2670,10 @@ async function stratPages(buf){
     const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
     await page.render({canvasContext:ctx,viewport:vp}).promise;
     const cut=stratTrim(cv);
-    ratio=ratio?Math.min(ratio,cut.width/cut.height):cut.width/cut.height;
     const blob=await new Promise(ok=>cut.toBlob(ok,'image/png'));
     pages.push(URL.createObjectURL(blob));
   }
   doc.destroy();
-  STRAT.ratio=ratio;STRAT.i=0;
   return pages;
 }
 
@@ -2643,47 +2695,12 @@ async function stratLoadRepo(force=false){
   stratRefresh();
 }
 
-function stratBook(){
-  const n=STRAT.pages.length,i=STRAT.i=Math.min(STRAT.i,n-1);
-  const leaves=STRAT.pages.map((u,k)=>`<button type="button" class="strat-page${k<i?' turned':''}" style="z-index:${n-k}" data-act="strat-zoom" data-i="${k}" title="Tap for full screen"><img src="${u}" alt="Strategy page ${k+1}"></button>`).join('');
-  return`<div class="strat-book" style="width:min(100%,max(20rem,calc((100vh - 14rem) * ${STRAT.ratio.toFixed(3)})))">
-    <div class="strat-cover"><div class="strat-leaves" style="aspect-ratio:${STRAT.ratio.toFixed(3)}">${leaves}</div></div>
-    <div class="strat-nav">
-      <button type="button" class="btn" data-act="strat-prev"${i?'':' disabled'}>‹ Back</button>
-      <span id="stratNo">Page ${i+1} of ${n}</span>
-      <button type="button" class="btn" data-act="strat-next"${i<n-1?'':' disabled'}>Next ›</button>
-    </div>
-  </div>`;
-}
-
-/* turn pages in place so the flip animation plays */
-function stratGo(n){
-  const leaves=[...document.querySelectorAll('.strat-page')];if(!leaves.length)return;
-  STRAT.i=Math.max(0,Math.min(leaves.length-1,n));
-  leaves.forEach((el,k)=>el.classList.toggle('turned',k<STRAT.i));
-  document.getElementById('stratNo').textContent=`Page ${STRAT.i+1} of ${leaves.length}`;
-  document.querySelector('[data-act="strat-prev"]').disabled=!STRAT.i;
-  document.querySelector('[data-act="strat-next"]').disabled=STRAT.i===leaves.length-1;
-}
-document.addEventListener('keydown',e=>{
-  if(state.settings.view!=='strategy'||document.getElementById('stratView'))return;
-  if(e.key==='ArrowRight')stratGo(STRAT.i+1);
-  if(e.key==='ArrowLeft')stratGo(STRAT.i-1);
-});
-let stratX=null,stratSwiped=false;
-document.addEventListener('touchstart',e=>{stratSwiped=false;stratX=e.target.closest('.strat-leaves')&&e.touches.length===1?e.touches[0].clientX:null;},{passive:true});
-document.addEventListener('touchend',e=>{
-  if(stratX===null)return;
-  const dx=e.changedTouches[0].clientX-stratX;stratX=null;
-  if(Math.abs(dx)>40){stratSwiped=true;stratGo(STRAT.i+(dx<0?1:-1));}
-},{passive:true});
-
 VIEWS.strategy=function(){
   if(STRAT.status==='idle')S.post.push(()=>stratLoadRepo());
   const note=t=>`<div class="card pad muted">${t}</div>`;
   const frame=u=>`<iframe class="strat-frame" src="${u}" title="Strategy PDF"></iframe>`;
   let body;
-  if(STRAT.status==='found')body=stratBook();
+  if(STRAT.status==='found')body=STRAT.pages.map((u,i)=>`<button type="button" class="strat-page" data-act="strat-zoom" data-i="${i}" title="Tap for full screen"><img src="${u}" alt="Strategy page ${i+1}"></button>`).join('');
   else if(STRAT.status==='plain')body=frame(STRAT.url);
   else if(STRAT.status==='file')body=frame(STRAT_FILE);
   else if(STRAT.status==='missing')body=note(`Could not load <span class="mono">${STRAT_FILE}</span>. Keep it in the same GitHub folder as <span class="mono">index.html</span>, then tap Reload.`);
@@ -2699,7 +2716,7 @@ function stratView(i){
   const many=STRAT.pages.length>1;
   v.innerHTML=`<img alt="Strategy page"><button type="button" class="x" aria-label="Close">×</button>${many?'<button type="button" class="prev" aria-label="Previous page">‹</button><button type="button" class="next" aria-label="Next page">›</button>':''}`;
   const img=v.querySelector('img');
-  const show=n=>{i=(n+STRAT.pages.length)%STRAT.pages.length;img.src=STRAT.pages[i];stratGo(i);v.classList.remove('zoom');v.scrollTo(0,0);};
+  const show=n=>{i=(n+STRAT.pages.length)%STRAT.pages.length;img.src=STRAT.pages[i];v.classList.remove('zoom');v.scrollTo(0,0);};
   const close=()=>{v.remove();document.removeEventListener('keydown',key);};
   const key=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);};
   v.onclick=e=>{
@@ -2716,9 +2733,7 @@ function stratView(i){
 Object.assign(A,{
   'strat-reload':()=>{stratLoadRepo(true);},
   'strat-open-tab':()=>{window.open(STRAT.url||STRAT_FILE,'_blank','noopener');},
-  'strat-zoom':el=>{if(stratSwiped){stratSwiped=false;return;}stratView(+el.dataset.i);},
-  'strat-prev':()=>stratGo(STRAT.i-1),
-  'strat-next':()=>stratGo(STRAT.i+1)
+  'strat-zoom':el=>stratView(+el.dataset.i)
 });
 
 /* =====================================================================
