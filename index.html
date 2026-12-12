@@ -566,19 +566,23 @@ html.v-divine .content{padding:0}html.v-divine .wrap{max-width:none}
 @media (max-width:700px){.nav{gap:.35rem;padding:.4rem .35rem .55rem}.nav button,.nav button[data-v="divine"]{margin:0;padding:.65rem .1rem;gap:.25rem;border-radius:11px;min-width:0}.nav button span{font-size:.7rem}}
 
 /* ---------- strategy ---------- */
-.strat-bar{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.9rem 1.2rem;margin-bottom:1.2rem}
-.strat-meta{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;font-size:.88rem;color:var(--text2)}
-.strat-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.strat-frame-wrap{overflow:hidden;border-radius:8px;margin-bottom:1.2rem}
-.strat-frame{display:block;width:100%;height:78vh;min-height:480px;border:0;background:#fff}
-.strat-rules{padding:1.3rem 1.5rem}
-.strat-rules-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--line)}
-.strat-rules-head h3{font-size:1.1rem;font-weight:700}
-.strat-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
-.strat-bullets{display:flex;flex-direction:column;gap:.7rem;font-size:.96rem;line-height:1.5}
-.strat-bullet{display:flex;gap:.7rem;align-items:flex-start;padding:.75rem .95rem;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel2) 45%,transparent)}
-.strat-dot{width:8px;height:8px;border-radius:50%;flex:none;margin-top:.45rem}
-@media (max-width:920px){.strat-cols{grid-template-columns:1fr}.strat-frame{height:68vh;min-height:380px}}
+.wrap:has(.strat-pages){max-width:none}
+.content:has(.strat-pages){padding:.8rem}
+@media (max-width:700px){.content:has(.strat-pages){padding-bottom:6rem}}
+.strat-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem}
+.strat-head h2{font-size:1.25rem;font-weight:700}
+.strat-actions{display:flex;gap:.5rem}
+.strat-pages{display:flex;flex-direction:column;gap:.8rem}
+.strat-page{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}
+.strat-page img{display:block;width:100%;height:auto}
+.strat-frame{display:block;width:100%;height:85vh;border:0;background:#fff}
+#stratView{position:fixed;inset:0;z-index:100;background:#fff;display:flex;overflow:auto}
+#stratView img{margin:auto;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+#stratView.zoom img{width:250%;max-width:none;height:auto;flex:none;cursor:zoom-out}
+#stratView button{position:fixed;width:2.8rem;height:2.8rem;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:1.4rem;line-height:1;cursor:pointer}
+#stratView .x{top:.7rem;right:.7rem}
+#stratView .prev{bottom:.7rem;left:.7rem}
+#stratView .next{bottom:.7rem;right:.7rem}
 </style>
 </head>
 <body>
@@ -2564,98 +2568,109 @@ dvTx('kv','readonly',s=>s.get('dir')).then(async d=>{if(!d||!window.showDirector
    Strategy tab: loads strategy.pdf directly from GitHub repo
    ===================================================================== */
 const STRAT_FILE='strategy.pdf';
-const STRAT={status:'idle',url:'',blob:null,size:0};
-const stratFmtBytes=b=>!b?'':(b>=1048576?(b/1048576).toFixed(2)+' MB':Math.max(1,Math.round(b/1024))+' KB');
+const STRAT={status:'idle',url:'',pages:[]};
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const stratRefresh=()=>{if(state.settings.view==='strategy')render();};
+
+function stratLib(){
+  if(window.pdfjsLib)return Promise.resolve();
+  return new Promise((ok,no)=>{
+    const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';
+    sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok();};
+    sc.onerror=()=>{sc.remove();no(new Error('pdf.js not loaded'));};
+    document.head.appendChild(sc);
+  });
+}
+
+/* cut the empty white border so the screenshot gets the space */
+function stratTrim(cv){
+  const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data;
+  let l=w,t=h,r=0,b=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
+    const i=(y*w+x)*4;
+    if(d[i]<246||d[i+1]<246||d[i+2]<246){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y;}
+  }
+  if(r<=l||b<=t)return cv;
+  const p=24;l=Math.max(0,l-p);t=Math.max(0,t-p);r=Math.min(w,r+p);b=Math.min(h,b+p);
+  const out=document.createElement('canvas');out.width=r-l;out.height=b-t;
+  out.getContext('2d').drawImage(cv,l,t,out.width,out.height,0,0,out.width,out.height);
+  return out;
+}
+
+async function stratPages(buf){
+  await stratLib();
+  const doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
+  const pages=[];
+  for(let n=1;n<=doc.numPages;n++){
+    const page=await doc.getPage(n);
+    const vp=page.getViewport({scale:2880/page.getViewport({scale:1}).width});
+    const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+    const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
+    const blob=await new Promise(ok=>stratTrim(cv).toBlob(ok,'image/png'));
+    pages.push(URL.createObjectURL(blob));
+  }
+  doc.destroy();
+  return pages;
+}
 
 async function stratLoadRepo(force=false){
   if(!force&&STRAT.status!=='idle')return;
-  if(location.protocol==='file:'){STRAT.status='file';if(state.settings.view==='strategy')render();return;}
-  STRAT.status='checking';if(state.settings.view==='strategy')render();
+  if(location.protocol==='file:'){STRAT.status='file';stratRefresh();return;}
+  STRAT.status='checking';stratRefresh();
+  STRAT.pages.forEach(u=>URL.revokeObjectURL(u));STRAT.pages=[];
+  if(STRAT.url){URL.revokeObjectURL(STRAT.url);STRAT.url='';}
   try{
     const res=await fetch(STRAT_FILE+'?v='+Date.now(),{cache:'no-store'});
     if(!res.ok)throw new Error('HTTP '+res.status);
     const buf=await res.arrayBuffer();
-    const hdr=new Uint8Array(buf.slice(0,5));
-    const isPdf=(hdr[0]===37&&hdr[1]===80&&hdr[2]===68&&hdr[3]===70)||/pdf/i.test(res.headers.get('content-type')||'');
-    if(!isPdf||!buf.byteLength)throw new Error('Not a PDF');
-    if(STRAT.url)URL.revokeObjectURL(STRAT.url);
-    const blob=new Blob([buf],{type:'application/pdf'});
-    STRAT.blob=blob;STRAT.url=URL.createObjectURL(blob);STRAT.size=buf.byteLength;STRAT.status='found';
-  }catch(e){
-    if(STRAT.url){URL.revokeObjectURL(STRAT.url);STRAT.url='';}
-    STRAT.blob=null;STRAT.size=0;STRAT.status='missing';
-  }
-  if(state.settings.view==='strategy')render();
-}
-
-function stratKeyPointsHTML(){
-  const bullet=(c,t)=>`<div class="strat-bullet"><span class="strat-dot" style="background:${c}"></span><span>${t}</span></div>`;
-  return`<div class="card strat-rules">
-    <div class="strat-rules-head">
-      <h3>Key Points · Suresh Entry point Model</h3>
-      <span class="tag eval">Quick Rules</span>
-    </div>
-    <div class="strat-cols">
-      <div>
-        <div class="lbl">1 · Range &amp; Bias</div>
-        <div class="strat-bullets">
-          ${bullet('#15735c','Mark Recent swing low and high before NY open')}
-          ${bullet('#3730a3','If looking for sell wait till candle close below the swing point, below 50%')}
-        </div>
-      </div>
-      <div>
-        <div class="lbl">2 · Execution &amp; EP</div>
-        <div class="strat-bullets">
-          ${bullet('#15735c','Split premium area into 2, only for short term bias')}
-          ${bullet('#581c87','Breaks and closed below swing point')}
-          ${bullet('#15735c','We will short from our EP')}
-          ${bullet('#581c87','EP candle is also inside Short term PD Array - premium')}
-        </div>
-      </div>
-    </div>
-  </div>`;
+    if(String.fromCharCode(...new Uint8Array(buf.slice(0,4)))!=='%PDF')throw new Error('Not a PDF');
+    STRAT.url=URL.createObjectURL(new Blob([buf],{type:'application/pdf'}));
+    try{STRAT.pages=await stratPages(buf);STRAT.status='found';}
+    catch(e){STRAT.status='plain';}
+  }catch(e){STRAT.status='missing';}
+  stratRefresh();
 }
 
 VIEWS.strategy=function(){
   if(STRAT.status==='idle')S.post.push(()=>stratLoadRepo());
-  const ready=STRAT.status==='found'||STRAT.status==='file';
-  const badge=STRAT.status==='found'
-    ?`<span class="tag funded">Loaded from GitHub</span><span class="mono">${STRAT_FILE}</span><span>(${stratFmtBytes(STRAT.size)})</span>`
-    :STRAT.status==='file'
-      ?`<span class="tag eval">Local File</span><span class="mono">${STRAT_FILE}</span><span>Place <span class="mono">${STRAT_FILE}</span> in the same folder as <span class="mono">index.html</span></span>`
-      :STRAT.status==='checking'
-        ?`<span class="tag eval">Checking</span><span>Loading <span class="mono">${STRAT_FILE}</span> from repo…</span>`
-        :`<span class="tag live">Waiting for PDF</span><span>Upload <span class="mono">${STRAT_FILE}</span> to your GitHub repo (same folder as <span class="mono">index.html</span>)</span>`;
-
-  const bar=`<div class="card strat-bar">
-    <div class="strat-meta">${badge}</div>
-    <div class="strat-actions">
-      <button type="button" class="btn sm primary" data-act="strat-reload">Reload ${STRAT_FILE}</button>
-      ${ready?`<button type="button" class="btn sm" data-act="strat-open-tab">Open PDF ↗</button>`:''}
-      ${STRAT.blob?`<button type="button" class="btn sm" data-act="strat-dl">Download</button>`:''}
-    </div>
-  </div>`;
-
-  let pdfBox='';
-  if(STRAT.status==='found'){
-    pdfBox=`<div class="card strat-frame-wrap"><iframe class="strat-frame" src="${STRAT.url}" title="Strategy PDF"></iframe></div>`;
-  } else if(STRAT.status==='file'){
-    pdfBox=`<div class="card strat-frame-wrap"><iframe class="strat-frame" src="${STRAT_FILE}" title="Strategy PDF"></iframe></div>`;
-  } else if(STRAT.status==='missing'){
-    pdfBox=`<div class="card pad" style="margin-bottom:1.2rem">
-      <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:.35rem">Add <span class="mono">${STRAT_FILE}</span> in your GitHub repo</h3>
-      <p class="muted" style="line-height:1.55">Put your PDF file named <b class="mono">${STRAT_FILE}</b> in the same folder as <span class="mono">index.html</span> in your GitHub repository. Whenever you edit your PDF and replace <span class="mono">${STRAT_FILE}</span> in GitHub, it will automatically show here with your chart pictures.</p>
-    </div>`;
-  }
-
-  return`<div class="page-head"><div><h2 class="sm">Strategy</h2><div class="sub"><span>Suresh Entry point Model</span><span>·</span><span>Repo PDF: <span class="mono">${STRAT_FILE}</span></span></div></div></div>`+
-    bar+pdfBox+stratKeyPointsHTML();
+  const note=t=>`<div class="card pad muted">${t}</div>`;
+  const frame=u=>`<iframe class="strat-frame" src="${u}" title="Strategy PDF"></iframe>`;
+  let body;
+  if(STRAT.status==='found')body=STRAT.pages.map((u,i)=>`<button type="button" class="strat-page" data-act="strat-zoom" data-i="${i}" title="Tap for full screen"><img src="${u}" alt="Strategy page ${i+1}"></button>`).join('');
+  else if(STRAT.status==='plain')body=frame(STRAT.url);
+  else if(STRAT.status==='file')body=frame(STRAT_FILE);
+  else if(STRAT.status==='missing')body=note(`Could not load <span class="mono">${STRAT_FILE}</span>. Keep it in the same GitHub folder as <span class="mono">index.html</span>, then tap Reload.`);
+  else body=note('Loading strategy…');
+  return`<div class="strat-head"><h2>Strategy</h2><div class="strat-actions">
+      <button type="button" class="btn sm" data-act="strat-reload">Reload</button>
+      ${STRAT.url||STRAT.status==='file'?`<button type="button" class="btn sm" data-act="strat-open-tab">Open PDF ↗</button>`:''}
+    </div></div><div class="strat-pages">${body}</div>`;
 };
 
+function stratView(i){
+  const v=document.createElement('div');v.id='stratView';
+  const many=STRAT.pages.length>1;
+  v.innerHTML=`<img alt="Strategy page"><button type="button" class="x" aria-label="Close">×</button>${many?'<button type="button" class="prev" aria-label="Previous page">‹</button><button type="button" class="next" aria-label="Next page">›</button>':''}`;
+  const img=v.querySelector('img');
+  const show=n=>{i=(n+STRAT.pages.length)%STRAT.pages.length;img.src=STRAT.pages[i];v.classList.remove('zoom');v.scrollTo(0,0);};
+  const close=()=>{v.remove();document.removeEventListener('keydown',key);};
+  const key=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);};
+  v.onclick=e=>{
+    e.stopPropagation();
+    if(e.target===img)v.classList.toggle('zoom');
+    else if(e.target.className==='x')close();
+    else if(e.target.className==='prev')show(i-1);
+    else if(e.target.className==='next')show(i+1);
+  };
+  document.addEventListener('keydown',key);
+  document.body.appendChild(v);show(i);
+}
+
 Object.assign(A,{
-  'strat-reload':()=>{STRAT.status='idle';stratLoadRepo(true);toast('Reloading '+STRAT_FILE+'…');},
-  'strat-open-tab':()=>{const u=STRAT.status==='found'?STRAT.url:STRAT_FILE;window.open(u,'_blank','noopener');},
-  'strat-dl':()=>{if(STRAT.blob)downloadBlob(STRAT_FILE,STRAT.blob);}
+  'strat-reload':()=>{stratLoadRepo(true);},
+  'strat-open-tab':()=>{window.open(STRAT.url||STRAT_FILE,'_blank','noopener');},
+  'strat-zoom':el=>stratView(+el.dataset.i)
 });
 
 /* =====================================================================
