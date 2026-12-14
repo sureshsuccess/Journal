@@ -23,6 +23,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  // Songs are large and streamed, so they are not cached
+  if (/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i.test(url.pathname)) return;
   // App files: network first so updates arrive, cache when offline
   e.respondWith(fetch(req).then(r => {
     if (r && r.ok) { const copy = r.clone(); caches.open(V).then(c => c.put(req, copy)); }

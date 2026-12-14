@@ -534,11 +534,11 @@ html.v-divine .content{padding:0}html.v-divine .wrap{max-width:none}
 .dv-pick{position:absolute;top:.7rem;right:.7rem;display:flex;gap:.4rem}
 .dv-pick button{width:2.4rem;height:2.4rem;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-weight:700;cursor:pointer}
 .dv-pick button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.dv-folders{position:absolute;top:.7rem;left:.7rem;display:flex;gap:.5rem}
-.dv-folders button{width:3.4rem;height:2.9rem;padding:0;border:0;background:none;cursor:pointer;color:rgba(0,0,0,.55);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.dv-folders{position:absolute;left:50%;bottom:calc(100% + .3rem);transform:translateX(-50%);display:flex;gap:.45rem}
+.dv-folders button{width:2.1rem;height:1.8rem;padding:0;border:0;background:none;cursor:pointer;color:rgba(0,0,0,.55);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 .dv-folders svg{width:100%;height:100%;display:block}
 .dv-folders path{fill:currentColor;stroke:rgba(255,255,255,.75);stroke-width:1.5}
-.dv-folders text{fill:#fff;font:700 13px system-ui,sans-serif;text-anchor:middle}
+.dv-folders text{fill:#fff;font:700 15px system-ui,sans-serif;text-anchor:middle}
 .dv-folders button.on{color:var(--accent)}.dv-folders button.on text{fill:var(--on-accent)}
 .dv-folders button:active{transform:scale(.95)}
 .dv-btns{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(.55rem,2.5vw,1.4rem);padding:.5rem .9rem;border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);white-space:nowrap}
@@ -625,7 +625,6 @@ html.v-divine .content{padding:0}html.v-divine .wrap{max-width:none}
       </div>
       <div class="top-r">
         <div class="clock" id="clock"></div>
-        <button type="button" class="icon-btn" data-act="sync-btn" id="syncBtn" title="Google Drive sync"></button>
         <button type="button" class="icon-btn" data-act="bg-toggle" id="bgBtn" title="Background art on / off" aria-pressed="false"></button>
         <button type="button" class="icon-btn" data-act="theme" id="themeBtn" title="Toggle light / dark"></button>
       </div>
@@ -2399,7 +2398,7 @@ function syncStatusText(){
   if(GD.busy)return 'Syncing…';
   if(GD.err)return 'Problem: '+GD.err;
   const l=GD.last?'Last synced '+new Date(GD.last).toLocaleString():'Connected, not synced yet';
-  return gdTokenOk()?l:l+' · tap the cloud icon to reconnect';
+  return gdTokenOk()?l:l+' · reconnect in Settings';
 }
 function updateSyncUI(){
   const b=$('#syncBtn');if(b){
@@ -2430,7 +2429,7 @@ async function getToken(){
 /* ---------- Drive helpers ---------- */
 async function gfetch(url,opt){
   opt=opt||{};const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+GD.token}});
-  if(r.status===401){GD.token=null;GD.exp=0;throw new Error('Google session expired. Tap the cloud icon to reconnect.');}
+  if(r.status===401){GD.token=null;GD.exp=0;throw new Error('Google session expired. Reconnect in Settings.');}
   if(!r.ok){let t='';try{t=(await r.text()).slice(0,200);}catch(e){}throw new Error('Drive error '+r.status+' '+t);}
   return r;}
 async function ensureFolder(){
@@ -2526,7 +2525,7 @@ function bootSync(){
 }
 
 /* =====================================================================
-   Divine tab: picture slideshow + shuffled songs from the repo folders songs/1 and songs/2
+   Divine tab: picture slideshow + shuffled songs from the repo (button 1: folders 1-4, button 2: folders 5-6)
    ===================================================================== */
 const DV={db:null,songs:new Map(),order:[],pos:-1,folder:0,want:0,fails:0,audio:new Audio()};
 const dvDB=()=>DV.db||(DV.db=new Promise(res=>{try{const r=indexedDB.open('suresh_divine',1);r.onupgradeneeded=()=>{r.result.createObjectStore('img',{autoIncrement:true});r.result.createObjectStore('kv');};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null);}}));
@@ -2541,17 +2540,19 @@ const DV_AUDIO=/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i;
 const DV_REPO='sureshsuccess/Jrnl';
 const dvLast=()=>LS.get('dv_folder')==='2'?2:1;
 function dvShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* button 1 plays repo folders 1-4, button 2 plays folders 5-6 */
+const DV_SETS={1:['1','2','3','4'],2:['5','6']};
 /* the song list is read from GitHub, so newly uploaded songs appear without editing this file; the last list is kept for offline use */
 async function dvList(n){
-  const key='dv_songs_'+n;
-  try{const r=await fetch(`https://api.github.com/repos/${DV_REPO}/contents/songs/${n}`,{cache:'no-cache'});
-    if(r.status===404){LS.set(key,'[]');return [];}
+  const key='dv_set_'+n;
+  try{const r=await fetch(`https://api.github.com/repos/${DV_REPO}/git/trees/main?recursive=1`,{cache:'no-cache'});
     if(!r.ok)throw new Error(r.status);
-    const list=(await r.json()).filter(f=>f.type==='file'&&DV_AUDIO.test(f.name)).map(f=>({name:f.name,path:f.path,raw:f.download_url}));
+    const list=(await r.json()).tree.filter(f=>{const p=f.path.split('/');return f.type==='blob'&&p.length===2&&DV_SETS[n].includes(p[0])&&DV_AUDIO.test(p[1]);})
+      .map(f=>({name:f.path.split('/')[1],path:f.path}));
     LS.set(key,JSON.stringify(list));return list;}
   catch(e){try{return JSON.parse(LS.get(key))||null;}catch(x){return null;}}
 }
-const dvSrc=s=>location.hostname.endsWith('.github.io')?s.path.split('/').map(encodeURIComponent).join('/'):s.raw;
+const dvSrc=s=>{const p=s.path.split('/').map(encodeURIComponent).join('/');return location.hostname.endsWith('.github.io')?p:`https://raw.githubusercontent.com/${DV_REPO}/main/${p}`;};
 async function dvFolder(n){
   if(DV.folder===n&&DV.order.length){dvToggle();return;}
   DV.want=n;DV.audio.pause();
@@ -2615,8 +2616,8 @@ VIEWS.divine=()=>{
   return `<div class="dv-stage" id="dvStage">
    <div class="dv-frame${dvPic()===2?' two':''}"><img src="${dvPic()===2?'divine2.png':'divine.png'}" onerror="this.onerror=null;this.src=window.DIVINE_ART" alt="Lord Murugan">
     <div class="dv-pick">${[1,2].map(n=>`<button type="button" class="${dvPic()===n?'on':''}" data-act="dv-pic" data-n="${n}" aria-label="Picture ${n}">${n}</button>`).join('')}</div>
-    <div class="dv-folders">${[1,2].map(n=>`<button type="button" data-act="dv-folder" data-n="${n}" aria-label="Song folder ${n}"><svg viewBox="0 0 34 29"><path d="M2 5a3 3 0 0 1 3-3h8l4 4h12a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/><text x="17" y="21.5">${n}</text></svg></button>`).join('')}</div>
     <div class="dv-btns">
+      <div class="dv-folders">${[1,2].map(n=>`<button type="button" data-act="dv-folder" data-n="${n}" aria-label="Song folder ${n}"><svg viewBox="0 0 34 29"><path d="M2 5a3 3 0 0 1 3-3h8l4 4h12a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/><text x="17" y="21.5">${n}</text></svg></button>`).join('')}</div>
       <button type="button" class="dv-b vol" data-act="dv-vdown" aria-label="Volume down">−</button>
       <button type="button" class="dv-b" data-act="dv-prev" aria-label="Previous song">${tri('M15.5 6v12L6.5 12z')}</button>
       <button type="button" class="dv-b big" data-act="dv-play" id="dvPlay"></button>
