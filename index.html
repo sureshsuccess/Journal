@@ -534,6 +534,13 @@ html.v-divine .content{padding:0}html.v-divine .wrap{max-width:none}
 .dv-pick{position:absolute;top:.7rem;right:.7rem;display:flex;gap:.4rem}
 .dv-pick button{width:2.4rem;height:2.4rem;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-weight:700;cursor:pointer}
 .dv-pick button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.dv-folders{position:absolute;top:.7rem;left:.7rem;display:flex;gap:.5rem}
+.dv-folders button{width:3.4rem;height:2.9rem;padding:0;border:0;background:none;cursor:pointer;color:rgba(0,0,0,.55);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.dv-folders svg{width:100%;height:100%;display:block}
+.dv-folders path{fill:currentColor;stroke:rgba(255,255,255,.75);stroke-width:1.5}
+.dv-folders text{fill:#fff;font:700 13px system-ui,sans-serif;text-anchor:middle}
+.dv-folders button.on{color:var(--accent)}.dv-folders button.on text{fill:var(--on-accent)}
+.dv-folders button:active{transform:scale(.95)}
 .dv-btns{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(.55rem,2.5vw,1.4rem);padding:.5rem .9rem;border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);white-space:nowrap}
 .dv-b{width:2.9rem;height:2.9rem;border-radius:50%;border:0;background:var(--panel);color:var(--accent);display:grid;place-items:center;box-shadow:2px 2px 0 1px rgba(0,0,0,.35);cursor:pointer}
 .dv-b.big{width:3.7rem;height:3.7rem;box-shadow:0 0 18px 4px rgba(0,0,0,.3)}
@@ -1406,7 +1413,7 @@ VIEWS.settings=function(){
   <div class="set-sec"><h3>Google Drive sync</h3><div class="card pad">
    ${row('Client ID','One-time setup from Google Cloud (see SETUP guide). Stored on this device only.',`<input class="inp" id="gdCid" type="text" autocomplete="off" spellcheck="false" placeholder="123456-abc.apps.googleusercontent.com" value="${esc(LS.get('gd_client_id')||'')}" style="width:min(22rem,62vw)">`)}
    ${row('Sync','<span id="gdStatus">'+esc(syncStatusText())+'</span>',`<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn primary" data-act="gd-sync">${LS.get('gd_on')==='1'?'Sync now':'Connect &amp; sync'}</button>${LS.get('gd_on')==='1'?'<button type="button" class="btn" data-act="gd-off">Disconnect</button>':''}</div>`)}</div></div>
-  ${dvSettings(row)}
+  
   <div class="set-sec"><h3>Data</h3><div class="card pad">
    ${row('Export backup','Downloads every account, trade, payout and your screenshots as one JSON file.',`<button type="button" class="btn" data-act="export">Export JSON</button>`)}
    ${row('Import backup','Works with files from the previous journal. Choose merge or replace.',`<button type="button" class="btn" data-act="import">Import JSON</button>`)}
@@ -2519,9 +2526,9 @@ function bootSync(){
 }
 
 /* =====================================================================
-   Divine tab: picture slideshow + shuffled songs from a chosen folder
+   Divine tab: picture slideshow + shuffled songs from the repo folders songs/1 and songs/2
    ===================================================================== */
-const DV={db:null,songs:[],order:[],pos:-1,dir:null,dirName:'',url:null,fails:0,audio:new Audio()};
+const DV={db:null,songs:new Map(),order:[],pos:-1,folder:0,want:0,fails:0,audio:new Audio()};
 const dvDB=()=>DV.db||(DV.db=new Promise(res=>{try{const r=indexedDB.open('suresh_divine',1);r.onupgradeneeded=()=>{r.result.createObjectStore('img',{autoIncrement:true});r.result.createObjectStore('kv');};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null);}}));
 async function dvTx(store,mode,fn){const db=await dvDB();if(!db)return;return new Promise((res,rej)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error);});}
 
@@ -2531,57 +2538,51 @@ window.addEventListener('resize',dvFit);
 
 /* ---------- songs ---------- */
 const DV_AUDIO=/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i;
-const dvKey=f=>f.path;
+const DV_REPO='sureshsuccess/Jrnl';
+const dvLast=()=>LS.get('dv_folder')==='2'?2:1;
 function dvShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
-async function dvScan(dir,prefix='',out=[]){for await(const h of dir.values()){if(h.kind==='file'){if(DV_AUDIO.test(h.name))out.push({path:prefix+h.name,name:h.name,handle:h});}else await dvScan(h,prefix+h.name+'/',out);}return out;}
-/* new songs are mixed into the not-yet-played part; removed songs drop out */
-function dvSetSongs(list){
-  const known=new Set(DV.order),now=new Map(list.map(s=>[dvKey(s),s]));
-  const cur=DV.order[DV.pos];
-  const played=DV.order.slice(0,DV.pos+1).filter(k=>now.has(k)),rest=DV.order.slice(DV.pos+1).filter(k=>now.has(k));
-  const fresh=[...now.keys()].filter(k=>!known.has(k));
-  DV.songs=now;DV.order=played.concat(dvShuffle(rest.concat(fresh)));
-  DV.pos=cur&&now.has(cur)?played.length-1:Math.min(DV.pos,played.length-1);
-  dvUI();
+/* the song list is read from GitHub, so newly uploaded songs appear without editing this file; the last list is kept for offline use */
+async function dvList(n){
+  const key='dv_songs_'+n;
+  try{const r=await fetch(`https://api.github.com/repos/${DV_REPO}/contents/songs/${n}`,{cache:'no-cache'});
+    if(r.status===404){LS.set(key,'[]');return [];}
+    if(!r.ok)throw new Error(r.status);
+    const list=(await r.json()).filter(f=>f.type==='file'&&DV_AUDIO.test(f.name)).map(f=>({name:f.name,path:f.path,raw:f.download_url}));
+    LS.set(key,JSON.stringify(list));return list;}
+  catch(e){try{return JSON.parse(LS.get(key))||null;}catch(x){return null;}}
 }
-async function dvRescan(ask){
-  if(!DV.dir)return DV.order.length>0;
-  try{let p=await DV.dir.queryPermission({mode:'read'});if(p!=='granted'&&ask)p=await DV.dir.requestPermission({mode:'read'});
-    if(p!=='granted')return false;dvSetSongs(await dvScan(DV.dir));return true;}
-  catch(e){toast('Cannot open the songs folder. Choose it again in Settings.');return false;}
-}
-async function dvPickFolder(){
-  if(window.showDirectoryPicker){
-    try{const d=await showDirectoryPicker({id:'divine-songs',mode:'read'});DV.dir=d;DV.dirName=d.name;DV.order=[];DV.pos=-1;DV.audio.pause();DV.audio.removeAttribute('src');
-      try{await dvTx('kv','readwrite',s=>s.put(d,'dir'));}catch(e){}
-      await dvRescan(false);toast(DV.order.length?DV.order.length+' songs found':'No songs found in that folder');if(state.settings.view==='settings')render();return;}
-    catch(e){if(e.name==='AbortError')return;}
-  }
-  const f=document.createElement('input');f.type='file';f.multiple=true;f.webkitdirectory=true;
-  f.onchange=()=>{const list=[...f.files].filter(x=>DV_AUDIO.test(x.name)).map(x=>({path:x.webkitRelativePath||x.name,name:x.name,file:x}));
-    DV.dir=null;DV.dirName=(list[0]?.path.split('/')[0])||'';DV.order=[];DV.pos=-1;DV.audio.pause();DV.audio.removeAttribute('src');dvSetSongs(list);
-    toast(list.length?list.length+' songs found':'No songs found in that folder');if(state.settings.view==='settings')render();};
-  f.click();
+const dvSrc=s=>location.hostname.endsWith('.github.io')?s.path.split('/').map(encodeURIComponent).join('/'):s.raw;
+async function dvFolder(n){
+  if(DV.folder===n&&DV.order.length){dvToggle();return;}
+  DV.want=n;DV.audio.pause();
+  const list=await dvList(n);
+  if(DV.want!==n)return; /* the other folder was tapped meanwhile */
+  DV.audio.removeAttribute('src');DV.audio.load();DV.folder=0;DV.order=[];DV.pos=-1;DV.fails=0;
+  if(!list||!list.length){toast(list?'No songs in folder '+n+' yet.':'Could not read the songs. Check your internet and try again.');dvUI();return;}
+  DV.folder=n;LS.set('dv_folder',String(n));
+  DV.songs=new Map(list.map(s=>[s.path,s]));DV.order=dvShuffle([...DV.songs.keys()]);
+  dvPlayAt(0);
 }
 async function dvPlayAt(pos){
-  const s=DV.songs.get?.(DV.order[pos]);if(!s)return;DV.pos=pos;
-  try{const file=s.file||await s.handle.getFile();if(DV.url)URL.revokeObjectURL(DV.url);DV.url=URL.createObjectURL(file);DV.audio.src=DV.url;await DV.audio.play();DV.fails=0;
+  const s=DV.songs.get(DV.order[pos]);if(!s)return;DV.pos=pos;
+  try{DV.audio.src=dvSrc(s);dvUI();await DV.audio.play();DV.fails=0;
     if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.name.replace(DV_AUDIO,'')});}
   catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){toast('Press play to start the music.');}else if(++DV.fails<DV.order.length){dvSkip(1);return;}else toast('These songs could not be played.');}
   dvUI();
 }
-async function dvSkip(d,ask){
-  if(!await dvRescan(ask)||!DV.order.length){if(ask)dvPickFolder();return;}
+function dvSkip(d){
+  if(!DV.order.length){dvFolder(dvLast());return;}
   let p=DV.pos+d;
   if(p>=DV.order.length){const last=DV.order[DV.order.length-1];dvShuffle(DV.order);if(DV.order.length>1&&DV.order[0]===last)DV.order.push(DV.order.shift());p=0;}
   if(p<0)p=DV.order.length-1;
   dvPlayAt(p);
 }
-async function dvToggle(){
+function dvToggle(){
   const a=DV.audio;
+  if(!DV.order.length){dvFolder(dvLast());return;}
   if(a.src&&!a.paused){a.pause();return;}
-  if(a.src&&!a.ended&&DV.pos>=0){a.play().catch(()=>dvSkip(1,true));return;}
-  dvSkip(1,true);
+  if(a.src&&!a.ended){a.play().catch(()=>dvSkip(1));return;}
+  dvSkip(1);
 }
 {const v=parseFloat(LS.get('divine_vol'));if(v>=0&&v<=1)DV.audio.volume=v;}
 function dvVolume(step){
@@ -2590,10 +2591,12 @@ function dvVolume(step){
 }
 function dvUI(){
   const playing=!!DV.audio.src&&!DV.audio.paused,b=$('#dvPlay');
+  document.querySelectorAll('[data-act="dv-folder"]').forEach(f=>{const on=+f.dataset.n===DV.folder;f.classList.toggle('on',on);f.setAttribute('aria-pressed',on);});
   if(b){b.innerHTML=playing?'<i><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke="currentColor" stroke-width="2.4" fill="none"/></svg></i>':'<i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i>';b.setAttribute('aria-label',playing?'Pause':'Play');}
 }
 ['play','pause','emptied'].forEach(ev=>DV.audio.addEventListener(ev,dvUI));
 DV.audio.addEventListener('ended',()=>dvSkip(1));
+DV.audio.addEventListener('error',()=>{if(DV.audio.getAttribute('src')&&++DV.fails<DV.order.length)dvSkip(1);});
 if('mediaSession' in navigator)try{const m=navigator.mediaSession;m.setActionHandler('nexttrack',()=>dvSkip(1));m.setActionHandler('previoustrack',()=>dvSkip(-1));}catch(e){}
 
 /* ---------- views ---------- */
@@ -2612,6 +2615,7 @@ VIEWS.divine=()=>{
   return `<div class="dv-stage" id="dvStage">
    <div class="dv-frame${dvPic()===2?' two':''}"><img src="${dvPic()===2?'divine2.png':'divine.png'}" onerror="this.onerror=null;this.src=window.DIVINE_ART" alt="Lord Murugan">
     <div class="dv-pick">${[1,2].map(n=>`<button type="button" class="${dvPic()===n?'on':''}" data-act="dv-pic" data-n="${n}" aria-label="Picture ${n}">${n}</button>`).join('')}</div>
+    <div class="dv-folders">${[1,2].map(n=>`<button type="button" data-act="dv-folder" data-n="${n}" aria-label="Song folder ${n}"><svg viewBox="0 0 34 29"><path d="M2 5a3 3 0 0 1 3-3h8l4 4h12a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/><text x="17" y="21.5">${n}</text></svg></button>`).join('')}</div>
     <div class="dv-btns">
       <button type="button" class="dv-b vol" data-act="dv-vdown" aria-label="Volume down">−</button>
       <button type="button" class="dv-b" data-act="dv-prev" aria-label="Previous song">${tri('M15.5 6v12L6.5 12z')}</button>
@@ -2619,12 +2623,7 @@ VIEWS.divine=()=>{
       <button type="button" class="dv-b" data-act="dv-next" aria-label="Next song">${tri('M8.5 6v12l9-6z')}</button>
       <button type="button" class="dv-b vol" data-act="dv-vup" aria-label="Volume up">+</button></div></div></div>`;
 };
-function dvSettings(row){
-  return `<div class="set-sec"><h3>Divine</h3><div class="card pad">
-   ${row('Songs folder',DV.dirName?`Folder: ${esc(DV.dirName)}${DV.order.length?' · '+DV.order.length+' songs':''}`:'Songs play in shuffle order.',`<button type="button" class="btn" data-act="dv-folder">Choose folder</button>`)}</div></div>`;
-}
-Object.assign(A,{'dv-pic':t=>dvShow(+t.dataset.n),'dv-folder':dvPickFolder,'dv-play':dvToggle,'dv-prev':()=>dvSkip(-1,true),'dv-next':()=>dvSkip(1,true),'dv-vdown':()=>dvVolume(-1),'dv-vup':()=>dvVolume(1)});
-dvTx('kv','readonly',s=>s.get('dir')).then(async d=>{if(!d||!window.showDirectoryPicker)return;DV.dir=d;DV.dirName=d.name;await dvRescan(false);dvUI();if(state.settings.view==='settings')render();}).catch(()=>{});
+Object.assign(A,{'dv-pic':t=>dvShow(+t.dataset.n),'dv-folder':t=>dvFolder(+t.dataset.n),'dv-play':dvToggle,'dv-prev':()=>dvSkip(-1),'dv-next':()=>dvSkip(1),'dv-vdown':()=>dvVolume(-1),'dv-vup':()=>dvVolume(1)});
 
 /* =====================================================================
    Strategy tab: loads strategy.pdf directly from GitHub repo
