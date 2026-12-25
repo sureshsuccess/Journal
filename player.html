@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suresh · Prop Journal Player</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Tamil:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:transparent}
+  body{
+    display:grid;place-items:center;padding:12px;
+    font-family:'Inter','Noto Sans Tamil',system-ui,sans-serif;
+    color:#f3f4f6;
+  }
+  .card{
+    width:100%;max-width:470px;
+    background:#262626;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:20px;
+    padding:18px 20px 16px;
+    box-shadow:0 16px 40px rgba(0,0,0,.45);
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .source{font-size:14px;font-weight:600;color:#e5e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-actions{display:flex;align-items:center;gap:6px}
+  .icon-btn{
+    width:34px;height:30px;border-radius:10px;border:0;
+    background:transparent;color:#d1d5db;cursor:pointer;
+    display:grid;place-items:center;font-size:15px;
+  }
+  .icon-btn:hover,.icon-btn.on{background:rgba(255,255,255,.1);color:#fff}
+  .meta{display:flex;align-items:center;gap:14px;min-height:48px}
+  .art{
+    width:46px;height:46px;border-radius:12px;flex:none;
+    object-fit:cover;background:#18181b;border:1px solid rgba(255,255,255,.1);
+  }
+  .title{
+    font-family:'Noto Sans Tamil','Inter',sans-serif;
+    font-size:21px;font-weight:700;line-height:1.2;color:#fff;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .controls{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:2px 18px;
+  }
+  .ctl{
+    width:42px;height:42px;border-radius:999px;border:0;
+    background:transparent;color:#d1d5db;cursor:pointer;
+    display:grid;place-items:center;font-size:17px;
+  }
+  .ctl:hover{background:rgba(255,255,255,.08);color:#fff}
+  .ctl.on{color:#fff;background:rgba(255,255,255,.12)}
+  .ctl.play{
+    width:52px;height:52px;background:#4b4b4b;color:#fff;font-size:19px;
+  }
+  .ctl.play:hover{background:#5a5a5a}
+  .seek-wrap{display:flex;flex-direction:column;gap:6px}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;
+    border-radius:999px;background:rgba(255,255,255,.22);cursor:pointer;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:12px;height:12px;border-radius:999px;background:#fff;
+  }
+  .times{
+    display:flex;justify-content:space-between;
+    font-size:12px;color:#b8bec6;font-variant-numeric:tabular-nums;
+  }
+  .drawer{
+    display:none;flex-direction:column;gap:4px;
+    max-height:140px;overflow:auto;
+    border-top:1px solid rgba(255,255,255,.1);padding-top:10px;
+  }
+  .drawer.open{display:flex}
+  .track{
+    width:100%;text-align:left;padding:7px 10px;border-radius:8px;border:0;
+    background:transparent;color:#cbd5e1;font-size:13px;cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .track:hover{background:rgba(255,255,255,.07)}
+  .track.active{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div class="source" id="source">Suresh · Prop Journal (0)</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="listBtn" type="button" title="Playlist">☰</button>
+        <button class="icon-btn" id="toggleBtn" type="button" title="Toggle drawer">⌃</button>
+      </div>
+    </div>
+
+    <div class="meta">
+      <img class="art" id="art" src="divine.png" alt="Cover">
+      <div class="title" id="title">No track</div>
+    </div>
+
+    <div class="controls">
+      <button class="ctl" id="shuffleBtn" type="button" title="Shuffle">⇄</button>
+      <button class="ctl" id="prevBtn" type="button" title="Previous">⏮</button>
+      <button class="ctl play" id="playBtn" type="button" title="Play/Pause">▶</button>
+      <button class="ctl" id="nextBtn" type="button" title="Next">⏭</button>
+      <button class="ctl" id="loopBtn" type="button" title="Loop">🔁</button>
+    </div>
+
+    <div class="seek-wrap">
+      <input id="seek" type="range" min="0" max="1000" value="0">
+      <div class="times">
+        <span id="cur">0:00</span>
+        <span id="dur">0:00</span>
+      </div>
+    </div>
+
+    <div class="drawer" id="drawer"></div>
+    <audio id="audio" preload="metadata"></audio>
+  </div>
+
+<script>
+(function () {
+  // Only files you uploaded to your GitHub repo
+  const TRACKS = [
+    { title: 'தித்திக்கும்', file: 'audio/thithikkum.mp3', art: 'divine.png' }
+    // { title: 'Track 2', file: 'audio/track2.mp3', art: 'divine2.png' }
+  ];
+
+  const audio = document.getElementById('audio');
+  const sourceEl = document.getElementById('source');
+  const titleEl = document.getElementById('title');
+  const artEl = document.getElementById('art');
+  const curEl = document.getElementById('cur');
+  const durEl = document.getElementById('dur');
+  const seekEl = document.getElementById('seek');
+  const playBtn = document.getElementById('playBtn');
+  const loopBtn = document.getElementById('loopBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const drawer = document.getElementById('drawer');
+
+  let idx = 0, loopOne = false, shuffle = false;
+
+  const fmt = s => !Number.isFinite(s) || s < 0
+    ? '0:00'
+    : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  function renderDrawer() {
+    drawer.innerHTML = '';
+    TRACKS.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'track' + (i === idx ? ' active' : '');
+      b.textContent = (i + 1) + '. ' + t.title;
+      b.onclick = () => load(i, true);
+      drawer.appendChild(b);
+    });
+  }
+
+  function load(i, autoplay) {
+    if (!TRACKS.length) return;
+    idx = (i + TRACKS.length) % TRACKS.length;
+    const t = TRACKS[idx];
+    sourceEl.textContent = `Suresh · Prop Journal (${TRACKS.length})`;
+    titleEl.textContent = t.title;
+    artEl.src = t.art || 'divine.png';
+    audio.src = encodeURI(t.file);
+    renderDrawer();
+    if (autoplay) audio.play().catch(() => {});
+  }
+
+  function nextIndex() {
+    if (!shuffle || TRACKS.length <= 1) return idx + 1;
+    let r = idx;
+    while (r === idx) r = Math.floor(Math.random() * TRACKS.length);
+    return r;
+  }
+
+  playBtn.onclick = () => (audio.paused ? audio.play().catch(() => {}) : audio.pause());
+  document.getElementById('prevBtn').onclick = () => load(idx - 1, !audio.paused);
+  document.getElementById('nextBtn').onclick = () => load(nextIndex(), !audio.paused);
+
+  loopBtn.onclick = () => { loopOne = !loopOne; loopBtn.classList.toggle('on', loopOne); };
+  shuffleBtn.onclick = () => { shuffle = !shuffle; shuffleBtn.classList.toggle('on', shuffle); };
+
+  const toggleDrawer = () => drawer.classList.toggle('open');
+  document.getElementById('listBtn').onclick = toggleDrawer;
+  document.getElementById('toggleBtn').onclick = toggleDrawer;
+
+  audio.onplay = () => { playBtn.textContent = '⏸'; };
+  audio.onpause = () => { playBtn.textContent = '▶'; };
+  audio.onloadedmetadata = () => { durEl.textContent = fmt(audio.duration); };
+  audio.ontimeupdate = () => {
+    curEl.textContent = fmt(audio.currentTime);
+    durEl.textContent = fmt(audio.duration);
+    if (audio.duration) seekEl.value = Math.round((audio.currentTime / audio.duration) * 1000);
+  };
+  audio.onended = () => {
+    if (loopOne) { audio.currentTime = 0; audio.play().catch(() => {}); }
+    else load(nextIndex(), true);
+  };
+  seekEl.oninput = () => {
+    if (audio.duration) audio.currentTime = (seekEl.value / 1000) * audio.duration;
+  };
+
+  artEl.onerror = () => { artEl.style.visibility = 'hidden'; };
+  load(0, false);
+})();
+</script>
+</body>
+</html>
